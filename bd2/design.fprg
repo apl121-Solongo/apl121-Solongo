@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value="WinterWeatherDiary"/>
+        <attribute name="authors" value="Student"/>
+        <attribute name="about" value="APL121 BD2 - Ovliin huiten tsag agaariin odriin temdeglel"/>
+        <attribute name="saved" value="2026-12-10 12:00:00 AM"/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="choice, n, i, idx" type="Integer" array="False" size=""/>
+            <declare name="temp" type="Real" array="True" size="366"/>
+            <declare name="wind" type="Real" array="True" size="366"/>
+            <declare name="date" type="String" array="True" size="366"/>
+            <declare name="searchDate" type="String" array="False" size=""/>
+            <declare name="found" type="Boolean" array="False" size=""/>
+            <assign variable="n" expression="0"/>
+            <assign variable="choice" expression="-1"/>
+            <while expression="choice != 0">
+                <output expression="&quot;=== OVLIIN ODRIIN TEMDEGLEL ===&quot;" newline="True"/>
+                <output expression="&quot;1. Bichleg nemeh | 2. Jagsaalt | 3. Hailt | 4. Erembeleh (Huiten) | 0. Garah&quot;" newline="True"/>
+                <output expression="&quot;Songolt oruulna uu (0-4):&quot;" newline="True"/>
+                <input variable="choice"/>
+                <if expression="choice == 1">
+                    <then>
+                        <if expression="n &lt; 366">
+                            <then>
+                                <output expression="&quot;Ognoo oruulna uu (YYYY-MM-DD):&quot;" newline="True"/>
+                                <input variable="date[n]"/>
+                                <output expression="&quot;Hem oruulna uu (-50 ... +10):&quot;" newline="True"/>
+                                <input variable="temp[n]"/>
+                                <while expression="temp[n] &lt; -50 || temp[n] &gt; 10">
+                                    <output expression="&quot;Aldaa! Hem -50 bolon +10 hoorond baih yostoi. Dahin oruulna uu:&quot;" newline="True"/>
+                                    <input variable="temp[n]"/>
+                                </while>
+                                <output expression="&quot;Salhi oruulna uu (m/s, 0 ... 40):&quot;" newline="True"/>
+                                <input variable="wind[n]"/>
+                                <assign variable="n" expression="n + 1"/>
+                                <output expression="&quot;Amjilttai nemegdlee!&quot;" newline="True"/>
+                            </then>
+                            <else>
+                                <output expression="&quot;Massiv duursen baina!&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else>
+                        <if expression="choice == 2">
+                            <then>
+                                <if expression="n == 0">
+                                    <then>
+                                        <output expression="&quot;Burtgel hooson baina.&quot;" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <for variable="i" start="0" end="n - 1" direction="inc" step="1">
+                                            <output expression="date[i] &amp; &quot; | Hem: &quot; &amp; temp[i] &amp; &quot;C | Salhi: &quot; &amp; wind[i] &amp; &quot;m/s&quot;" newline="True"/>
+                                        </for>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <if expression="choice == 3">
+                                    <then>
+                                        <output expression="&quot;Haih ognoo oruulna uu (YYYY-MM-DD):&quot;" newline="True"/>
+                                        <input variable="searchDate"/>
+                                        <assign variable="found" expression="False"/>
+                                        <for variable="i" start="0" end="n - 1" direction="inc" step="1">
+                                            <if expression="date[i] == searchDate">
+                                                <then>
+                                                    <output expression="&quot;Oldson: &quot; &amp; date[i] &amp; &quot; | Hem: &quot; &amp; temp[i] &amp; &quot;C | Salhi: &quot; &amp; wind[i] &amp; &quot;m/s&quot;" newline="True"/>
+                                                    <assign variable="found" expression="True"/>
+                                                </then>
+                                                <else/>
+                                            </if>
+                                        </for>
+                                        <if expression="!found">
+                                            <then>
+                                                <output expression="&quot;Oldsongui.&quot;" newline="True"/>
+                                            </then>
+                                            <else/>
+                                        </if>
+                                    </then>
+                                    <else>
+                                        <if expression="choice == 4">
+                                            <then>
+                                                <if expression="n &gt; 1">
+                                                    <then>
+                                                        <call expression="sortDays(temp, wind, date, n)"/>
+                                                        <output expression="&quot;Hamgiin huiten odruud (osohor erembelsen):&quot;" newline="True"/>
+                                                        <for variable="i" start="0" end="n - 1" direction="inc" step="1">
+                                                            <output expression="date[i] &amp; &quot; | Hem: &quot; &amp; temp[i] &amp; &quot;C&quot;" newline="True"/>
+                                                        </for>
+                                                    </then>
+                                                    <else>
+                                                        <output expression="&quot;Erembelehed hangalttai ogogdol alga (2+ bichleg heregtei).&quot;" newline="True"/>
+                                                    </else>
+                                                </if>
+                                            </then>
+                                            <else>
+                                                <if expression="choice == 0">
+                                                    <then/>
+                                                    <else>
+                                                        <output expression="&quot;Aldaa! 0-4 hoorond songolt oruulna uu.&quot;" newline="True"/>
+                                                    </else>
+                                                </if>
+                                            </else>
+                                        </if>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+            </while>
+            <output expression="&quot;Ogogdliig hadgallaa. Bayartai!&quot;" newline="True"/>
+        </body>
+    </function>
+    <function name="sortDays" type="None" variable="">
+        <parameters>
+            <parameter name="temp" type="Real" array="True"/>
+            <parameter name="wind" type="Real" array="True"/>
+            <parameter name="date" type="String" array="True"/>
+            <parameter name="n" type="Integer" array="False"/>
+        </parameters>
+        <body>
+            <declare name="i, j" type="Integer" array="False" size=""/>
+            <declare name="tmpTemp, tmpWind" type="Real" array="False" size=""/>
+            <declare name="tmpDate" type="String" array="False" size=""/>
+            <for variable="i" start="0" end="n - 2" direction="inc" step="1">
+                <for variable="j" start="0" end="n - 2 - i" direction="inc" step="1">
+                    <if expression="temp[j] &gt; temp[j + 1]">
+                        <then>
+                            <assign variable="tmpTemp" expression="temp[j]"/>
+                            <assign variable="temp[j]" expression="temp[j + 1]"/>
+                            <assign variable="temp[j + 1]" expression="tmpTemp"/>
+                            <assign variable="tmpWind" expression="wind[j]"/>
+                            <assign variable="wind[j]" expression="wind[j + 1]"/>
+                            <assign variable="wind[j + 1]" expression="tmpWind"/>
+                            <assign variable="tmpDate" expression="date[j]"/>
+                            <assign variable="date[j]" expression="date[j + 1]"/>
+                            <assign variable="date[j + 1]" expression="tmpDate"/>
+                        </then>
+                        <else/>
+                    </if>
+                </for>
+            </for>
+        </body>
+    </function>
+</flowgorithm>
