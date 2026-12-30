@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import psutil
 from ollama import chat
@@ -76,12 +77,35 @@ def system_status() -> str:
             f"Top programs: {top}")
 
 
-TOOLS = {f.__name__: f for f in (list_files, create_folder, create_file, move_file, system_status)}
+# To allow another app, add a line here
+APPS = {
+    "notepad": "notepad.exe",
+    "calculator": "calc.exe",
+    "paint": "mspaint.exe",
+    "file explorer": "explorer.exe",
+    "settings": "ms-settings:",
+}
+
+
+def open_app(name: str) -> str:
+    """Open an app on the computer.
+
+    Args:
+        name: One of: notepad, calculator, paint, file explorer, settings
+    """
+    app = APPS.get(name.strip().lower())
+    if not app:
+        return f"Not allowed. I can open: {', '.join(APPS)}"
+    os.startfile(app)
+    return f"Opened {name}"
+
+
+TOOLS = {f.__name__: f for f in (list_files, create_folder, create_file, move_file, system_status, open_app)}
 
 messages = [{
     "role": "system",
     "content": "You are Jarvis, an assistant that manages files in one folder "
-               "and reports the computer's status. "
+               "reports the computer's status and opens apps. "
                "Use the tools. Call list_files before organizing. "
                "Never claim you did something unless a tool result confirms it.",
 }]
