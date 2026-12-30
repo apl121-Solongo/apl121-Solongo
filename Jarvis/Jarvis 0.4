@@ -2,11 +2,11 @@ first install this on your windows powershell (  py -m pip install SpeechRecogni
 
 #update Jarvis can now listen. but my recordings are sent to Google's speech service to be turned into text. It's free to try this way but needs internet, so i cant say say passwords or private things. Speak english clearly.
 
-
 import os
 import subprocess
 import threading
 import time
+from array import array
 from pathlib import Path
 import psutil
 import sounddevice as sd
@@ -34,14 +34,37 @@ def speak(text: str):
                    env={**os.environ, "JARVIS_TEXT": text[:600]})
 
 
-def listen(seconds: int = 360) -> str:
-    """Record from the microphone and turn the speech into text."""
+def loudness(block: bytes) -> float:
+    samples = array("h", block)
+    return (sum(x * x for x in samples) / len(samples)) ** 0.5
+
+
+def listen(max_seconds: int = 30) -> str:
+    """Record until you stop talking, then turn the speech into text."""
     rate = 16000
-    print(f"  Listening for {seconds} seconds... speak now")
+    size = rate // 10  # one block is 0.1 seconds
     try:
         with sd.RawInputStream(samplerate=rate, channels=1, dtype="int16") as mic:
-            data, _ = mic.read(rate * seconds)
-        audio = sr.AudioData(bytes(data), rate, 2)
+            # Measure the background noise for half a second
+            noise = [loudness(bytes(mic.read(size)[0])) for _ in range(5)]
+            threshold = max(sum(noise) / len(noise) * 4, 150)
+            print("  Listening... speak now")
+            blocks, speaking, quiet = [], False, 0
+            for i in range(max_seconds * 10):
+                block = bytes(mic.read(size)[0])
+                blocks.append(block)
+                if loudness(block) > threshold:
+                    speaking, quiet = True, 0
+                else:
+                    quiet += 1
+                if speaking and quiet >= 25:  # 1.5 seconds of silence
+                    break
+                if not speaking and i >= 60:  # nothing for 6 seconds
+                    break
+        if not speaking:
+            print("  I didn't hear anything.")
+            return ""
+        audio = sr.AudioData(b"".join(blocks), rate, 2)
         text = sr.Recognizer().recognize_google(audio, language="en-US")
     except sr.UnknownValueError:
         print("  I didn't catch that.")
